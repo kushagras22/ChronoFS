@@ -9,7 +9,8 @@ namespace vcs
     ObjectStore::ObjectStore(const fs::path &repoDir)
         : repoDir_(repoDir), objectsDir_(repoDir / ".chronofs" / "objects")
     {
-        std::filesystem::create_directories(objectsDir_);
+        // Creates nothing: Repository::init makes the folders, and isInitialized
+        // relies on .chronofs not existing until then.
     }
 
     bool ObjectStore::writeObject(const std::string &content, std::string &outHash) const
@@ -36,6 +37,11 @@ namespace vcs
         std::string h;
         writeObject(content, h);
         return h;
+    }
+
+    std::string ObjectStore::hashBlob(const std::string &data) const
+    {
+        return util::Sha256::hashHex("blob\n" + data);
     }
 
     bool ObjectStore::readBlob(const std::string &hash, std::string &out) const
