@@ -23,6 +23,7 @@ namespace vcs
 
         void add(const std::string &path, const std::string &mode, const std::string &blobHash);
         void remove(const std::string &path);
+        void clear() { entries_.clear(); }
 
         const std::unordered_map<std::string, IndexEntry> &entries() const { return entries_; }
         bool has(const std::string &path) const { return entries_.count(path) > 0; }

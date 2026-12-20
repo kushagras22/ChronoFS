@@ -4,6 +4,8 @@
 #include <string>
 #include <filesystem>
 #include <optional>
+#include <map>
+#include <set>
 
 namespace vcs
 {
@@ -29,7 +31,10 @@ namespace vcs
         std::optional<std::string> commit(const std::string &message, const std::string &author);
 
         // Checkout
-        bool checkout(const std::string &commitHash);
+        // target: a commit hash (detaches HEAD) or a branch name such as "main".
+        // Refuses, leaving everything untouched, when tracked files have uncommitted
+        // changes or an untracked file would be overwritten; the reason goes to *error.
+        bool checkout(const std::string &target, std::string *error = nullptr);
 
         // Status & log & diff
         struct StatusEntry
@@ -66,8 +71,12 @@ namespace vcs
 
         std::optional<std::string> workingBlobHash(const fs::path &relPath) const;
         std::optional<std::string> blobHashOfCommitPath(const std::string &commitHash, const std::string &relPath) const;
-        bool materializeTree(const std::string &treeHash, const fs::path &dir) const;
         std::optional<std::string> headCommit() const { return resolveHEAD(); }
+
+        // path -> blob hash of every file in a commit; nullopt if it is not a commit.
+        std::optional<std::map<std::string, std::string>> commitFiles(const std::string &commitHash) const;
+        std::map<std::string, std::string> headFiles() const;
+        std::set<std::string> workingFiles() const; // relative paths, .chronofs excluded
     };
 
 }
