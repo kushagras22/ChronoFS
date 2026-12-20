@@ -1,7 +1,9 @@
 #include "vcs/Repository.hpp"
 #include "fs/FileOps.hpp"
 #include "vcs/Diff.hpp"
+#include <algorithm>
 #include <fstream>
+#include <functional>
 #include <sstream>
 #include <chrono>
 #include <map>
@@ -263,13 +265,15 @@ namespace vcs
         std::vector<StatusEntry> out;
         index_.load();
         std::set<std::string> working;
-        for (auto &p : std::filesystem::recursive_directory_iterator(root_))
+        for (auto it = std::filesystem::recursive_directory_iterator(root_);
+             it != std::filesystem::recursive_directory_iterator(); ++it)
         {
+            const auto &p = *it;
             if (p.is_directory())
             {
                 if (p.path().filename() == ".chronofs")
                 {
-                    p.disable_recursion_pending();
+                    it.disable_recursion_pending();
                     continue;
                 }
                 continue;
@@ -369,13 +373,15 @@ namespace vcs
 
         if (a == "WORKING")
         {
-            for (auto &p : std::filesystem::recursive_directory_iterator(root_))
+            for (auto it = std::filesystem::recursive_directory_iterator(root_);
+                 it != std::filesystem::recursive_directory_iterator(); ++it)
             {
+                const auto &p = *it;
                 if (p.is_directory())
                 {
                     if (p.path().filename() == ".chronofs")
                     {
-                        p.disable_recursion_pending();
+                        it.disable_recursion_pending();
                         continue;
                     }
                     continue;
@@ -402,13 +408,15 @@ namespace vcs
 
         if (b == "WORKING")
         {
-            for (auto &p : std::filesystem::recursive_directory_iterator(root_))
+            for (auto it = std::filesystem::recursive_directory_iterator(root_);
+                 it != std::filesystem::recursive_directory_iterator(); ++it)
             {
+                const auto &p = *it;
                 if (p.is_directory())
                 {
                     if (p.path().filename() == ".chronofs")
                     {
-                        p.disable_recursion_pending();
+                        it.disable_recursion_pending();
                         continue;
                     }
                     continue;

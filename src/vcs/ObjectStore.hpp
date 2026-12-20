@@ -19,17 +19,17 @@ namespace vcs
     public:
         explicit ObjectStore(const fs::path &repoDir);
 
-        std::string writeBlob(const std::string &data); // returns hash
+        std::string writeBlob(const std::string &data) const; // returns hash
         bool readBlob(const std::string &hash, std::string &out) const;
 
-        std::string writeTree(const std::vector<TreeEntry> &entries);
+        std::string writeTree(const std::vector<TreeEntry> &entries) const;
         bool readTree(const std::string &hash, std::vector<TreeEntry> &out) const;
 
         std::string writeCommit(const std::string &treeHash,
                                 const std::string &parentHash,
                                 const std::string &author,
                                 long long timestamp,
-                                const std::string &message);
+                                const std::string &message) const;
         bool readCommit(const std::string &hash, std::string &treeHash,
                         std::string &parentHash, std::string &author,
                         long long &timestamp, std::string &message) const;
@@ -40,7 +40,7 @@ namespace vcs
         fs::path repoDir_;
         fs::path objectsDir_;
         bool readObject(const std::string &hash, std::string &out) const;
-        bool writeObject(const std::string &content, std::string &outHash);
+        bool writeObject(const std::string &content, std::string &outHash) const;
     };
 
 } 

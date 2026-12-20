@@ -13,10 +13,10 @@ set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
 
 # Gather all source files
 file(GLOB_RECURSE SOURCES
-    ${chronofs}/src/*.cpp
+    ${PROJECT_SOURCE_DIR}/src/*.cpp
 )
 file(GLOB_RECURSE HEADERS
-    ${chronofs}/src/*.hpp
+    ${PROJECT_SOURCE_DIR}/src/*.hpp
 )
 
 # Create the executable
@@ -24,7 +24,7 @@ add_executable(chronofs ${SOURCES} ${HEADERS})
 
 # Include directories for header files
 target_include_directories(chronofs PRIVATE
-    ${chronofs}/src
+    ${PROJECT_SOURCE_DIR}/src
 )
 
 # Extra compiler warnings (optional but useful)
@@ -35,5 +35,22 @@ else()
 endif()
 
 if (MINGW)
-    target_link_libraries(${chronofs} PRIVATE stdc++fs)
+    target_link_libraries(chronofs PRIVATE stdc++fs)
+endif()
+
+# Tests: build everything except the CLI entry point into a test runner
+include(CTest)
+if (BUILD_TESTING)
+    set(LIB_SOURCES ${SOURCES})
+    list(FILTER LIB_SOURCES EXCLUDE REGEX "src/cli/main\\.cpp$")
+    file(GLOB TEST_SOURCES ${PROJECT_SOURCE_DIR}/tests/*.cpp)
+
+    add_executable(chronofs_tests ${LIB_SOURCES} ${TEST_SOURCES})
+    target_include_directories(chronofs_tests PRIVATE ${PROJECT_SOURCE_DIR}/src)
+    if (MINGW)
+        target_link_libraries(chronofs_tests PRIVATE stdc++fs)
+    endif()
+
+    add_test(NAME unit_tests COMMAND chronofs_tests)
+    add_test(NAME cli_smoke_test COMMAND chronofs)
 endif()

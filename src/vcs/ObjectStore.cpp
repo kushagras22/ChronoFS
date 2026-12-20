@@ -12,7 +12,7 @@ namespace vcs
         std::filesystem::create_directories(objectsDir_);
     }
 
-    bool ObjectStore::writeObject(const std::string &content, std::string &outHash)
+    bool ObjectStore::writeObject(const std::string &content, std::string &outHash) const
     {
         outHash = util::Sha256::hashHex(content);
         auto path = objectsDir_ / outHash;
@@ -30,7 +30,7 @@ namespace vcs
         return fsops::readFile(path, out);
     }
 
-    std::string ObjectStore::writeBlob(const std::string &data)
+    std::string ObjectStore::writeBlob(const std::string &data) const
     {
         std::string content = "blob\n" + data;
         std::string h;
@@ -49,7 +49,7 @@ namespace vcs
         return true;
     }
 
-    std::string ObjectStore::writeTree(const std::vector<TreeEntry> &entries)
+    std::string ObjectStore::writeTree(const std::vector<TreeEntry> &entries) const
     {
         std::ostringstream oss;
         oss << "tree\n";
@@ -83,7 +83,7 @@ namespace vcs
                                          const std::string &parentHash,
                                          const std::string &author,
                                          long long timestamp,
-                                         const std::string &message)
+                                         const std::string &message) const
     {
         std::ostringstream oss;
         oss << "commit\n";
