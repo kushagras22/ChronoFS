@@ -1,4 +1,5 @@
 #include "../vcs/Repository.hpp"
+#include <algorithm>
 #include <iostream>
 #include <vector>
 #include <string>
@@ -45,7 +46,7 @@ Commands:
   init
   add <path>...
   commit -m "<message>" [-a author]
-  checkout <commit-hash>
+  checkout <commit-hash | branch>
   status
   log
   diff <LEFT> <RIGHT>     # LEFT/RIGHT: WORKING | INDEX | HEAD | <commitHash>
@@ -75,13 +76,30 @@ int main(int argc, char **argv)
     }
     std::string cmd = argv[1];
 
+    static const std::vector<std::string> known = {
+        "init", "add", "commit", "checkout", "status", "log", "diff",
+        "fs-mkdir", "fs-touch", "fs-rm", "fs-mv"};
+    if (std::find(known.begin(), known.end(), cmd) == known.end())
+    {
+        std::cerr << "Unknown command: " << cmd << "\n\n";
+        printUsage();
+        return 1;
+    }
+
     if (cmd == "init")
     {
+        if (repo.isInitialized())
+        {
+            std::cout << "Already a chronofs repository (.chronofs exists)\n";
+            return 0;
+        }
         if (repo.init())
+        {
             std::cout << "Initialized empty repository in .chronofs\n";
-        else
-            std::cout << "Init failed\n";
-        return 0;
+            return 0;
+        }
+        std::cout << "Init failed\n";
+        return 1;
     }
 
     if (!repo.isInitialized())
@@ -133,13 +151,17 @@ int main(int argc, char **argv)
     {
         if (argc < 3)
         {
-            std::cerr << "checkout <commit-hash>\n";
+            std::cerr << "checkout <commit-hash | branch>\n";
             return 1;
         }
-        if (repo.checkout(argv[2]))
+        std::string why;
+        if (repo.checkout(argv[2], &why))
             std::cout << "Checked out " << argv[2] << "\n";
         else
-            std::cout << "Checkout failed\n";
+        {
+            std::cout << "Checkout failed: " << why << "\n";
+            return 1;
+        }
         return 0;
     }
     else if (cmd == "status")
@@ -180,8 +202,9 @@ int main(int argc, char **argv)
             std::cerr << "fs-mkdir <dir>\n";
             return 1;
         }
-        std::cout << (repo.fsMkdirs(argv[2]) ? "ok\n" : "fail\n");
-        return 0;
+        bool ok = repo.fsMkdirs(argv[2]);
+        std::cout << (ok ? "ok\n" : "fail\n");
+        return ok ? 0 : 1;
     }
     else if (cmd == "fs-touch")
     {
@@ -190,8 +213,9 @@ int main(int argc, char **argv)
             std::cerr << "fs-touch <file>\n";
             return 1;
         }
-        std::cout << (repo.fsTouch(argv[2]) ? "ok\n" : "fail\n");
-        return 0;
+        bool ok = repo.fsTouch(argv[2]);
+        std::cout << (ok ? "ok\n" : "fail\n");
+        return ok ? 0 : 1;
     }
     else if (cmd == "fs-rm")
     {
@@ -200,8 +224,9 @@ int main(int argc, char **argv)
             std::cerr << "fs-rm <path>\n";
             return 1;
         }
-        std::cout << (repo.fsRemove(argv[2]) ? "ok\n" : "fail\n");
-        return 0;
+        bool ok = repo.fsRemove(argv[2]);
+        std::cout << (ok ? "ok\n" : "fail\n");
+        return ok ? 0 : 1;
     }
     else if (cmd == "fs-mv")
     {
@@ -210,12 +235,9 @@ int main(int argc, char **argv)
             std::cerr << "fs-mv <from> <to>\n";
             return 1;
         }
-        std::cout << (repo.fsMove(argv[2], argv[3]) ? "ok\n" : "fail\n");
-        return 0;
+        bool ok = repo.fsMove(argv[2], argv[3]);
+        std::cout << (ok ? "ok\n" : "fail\n");
+        return ok ? 0 : 1;
     }
-    else
-    {
-        printUsage();
-    }
-    return 0;
+    return 0; // unreachable: unknown commands are rejected above
 }

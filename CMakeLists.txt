@@ -53,4 +53,6 @@ if (BUILD_TESTING)
 
     add_test(NAME unit_tests COMMAND chronofs_tests)
     add_test(NAME cli_smoke_test COMMAND chronofs)
+    add_test(NAME cli_unknown_command_fails COMMAND chronofs no-such-command)
+    set_tests_properties(cli_unknown_command_fails PROPERTIES WILL_FAIL TRUE)
 endif()

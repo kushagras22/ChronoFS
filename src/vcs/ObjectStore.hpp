@@ -20,6 +20,7 @@ namespace vcs
         explicit ObjectStore(const fs::path &repoDir);
 
         std::string writeBlob(const std::string &data) const; // returns hash
+        std::string hashBlob(const std::string &data) const;  // hash only, stores nothing
         bool readBlob(const std::string &hash, std::string &out) const;
 
         std::string writeTree(const std::vector<TreeEntry> &entries) const;
