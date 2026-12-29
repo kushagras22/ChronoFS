@@ -3,7 +3,7 @@
 import { useEffect, useRef } from 'react';
 import { sha256Hex } from '@/lib/sha256';
 import { Roll } from './Roll';
-import { TourLink } from './Chrome';
+import { SectionLink, TourLink } from './Chrome';
 
 const CX = 200, CY = 200;
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -104,7 +104,7 @@ export function Hero() {
           <p className="hero-sub reveal">ChronoFS snapshots your working directory into a content-addressed object store, so every version of every file can be inspected, compared and restored, with no Git underneath.</p>
           <div className="hero-cta reveal">
             <TourLink className="btn btn-solid has-roll"><Roll text="Run the live demo" /><span className="arrow" aria-hidden="true">→</span></TourLink>
-            <a className="btn btn-ghost has-roll" href="#how"><Roll text="See how it works" /></a>
+            <SectionLink to="how" className="btn btn-ghost has-roll"><Roll text="See how it works" /></SectionLink>
           </div>
         </div>
         <Dial />

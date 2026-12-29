@@ -4,7 +4,7 @@
    buttons, and the footer. */
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Roll } from './Roll';
-import { goPlay } from './Chrome';
+import { goPlay, goTo } from './Chrome';
 import { nowStamp } from './Hero';
 import { usePlayground } from './playground/PlaygroundProvider';
 
@@ -126,7 +126,7 @@ export function Footer() {
         <span className="mono" id="foot-clock" ref={clock}>now</span>
         <button
           type="button" className="btn btn-ghost btn-sm has-roll" id="to-top"
-          onClick={() => window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })}
+          onClick={() => goTo(null)}
         >
           <Roll text="Back to top" />
         </button>
